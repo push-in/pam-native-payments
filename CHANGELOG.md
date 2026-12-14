@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.2 - 2026-12-14
+
+- Android: the plugin requires `androidx.graphics:graphics-path` 1.1.0. Stripe's Compose UI
+  (`stripe-android` 23.13.1, and 24.1.0 too) still brings 1.0.1, whose
+  `libandroidx.graphics.path.so` ends its RELRO segment off a 16 KB boundary, so
+  `pam mobile build` warned about RELRO on 16 KB page devices for every app with this plugin.
+  The 1.1.0 library passes the check. Nothing changes in the plugin's API or behaviour.
+
 ## 0.2.1 - 2026-12-08
 
 - Installs with PAM Native 1.x: `pushinbr/pam-native` accepts `^0.8 || ^0.9 || ^0.10 || ^1.0`,
