@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.2 - 2026-12-14
 
 - Android: the plugin requires `androidx.graphics:graphics-path` 1.1.0. Stripe's Compose UI
   (`stripe-android` 23.13.1, and 24.1.0 too) still brings 1.0.1, whose
