@@ -50,7 +50,21 @@ $sheet = PaymentSheet::make($publishableKey, $paymentIntentClientSecret, 'Acme')
     });
 ```
 
-Stripe PaymentSheet with native payment methods, wallets and SCA/3DS flows. `PaymentSheet::make()` accepts only a `pk_` publishable key and a PaymentIntent or SetupIntent client secret; Stripe secret keys are rejected by the PHP API. Always fulfill orders from verified server-side Stripe webhooks, never from the client completion callback.
+Stripe PaymentSheet with native payment methods, wallets and SCA/3DS flows. `PaymentSheet::make()` accepts only a `pk_` publishable key and a PaymentIntent or SetupIntent client secret; Stripe secret (`sk_`) and restricted (`rk_`) keys are rejected by the PHP API. Always fulfill orders from verified server-side Stripe webhooks, never from the client completion callback.
+
+### When the sheet opens
+
+The sheet opens when the element first renders, once per intent. Rendering the same `PaymentSheet::make()` again, as every state change of the screen does, keeps the open sheet as it is; a new client secret opens a new sheet. To open the sheet again for the same intent (Stripe allows another attempt after a failure or a cancellation), give the attempt a key it has not had yet:
+
+```php
+$sheet = PaymentSheet::make($publishableKey, $paymentIntentClientSecret, 'Acme')
+    ->attempt($attempt) // from the screen's state, +1 when the user taps "Pay" again
+    ->onResult(function (PaymentResult $result, string $message): void {
+        // ...
+    });
+```
+
+The same key keeps the current request, so the counter belongs in the screen's state, not in the render. Keys are strings or integers of up to 128 bytes; `1` and `'1'` are the same key. An element removed from the screen and rendered again later is a new native view, and it opens the sheet again.
 
 <a id="platform-support"></a>
 ## <picture><img src=".github/assets/icons/grid.svg" width="22" height="22" alt=""></picture> Platform support
@@ -86,7 +100,7 @@ Platform SDKs, credentials, entitlements, physical hardware and store configurat
 
 | API | Responsibility |
 | --- | --- |
-| `PaymentSheet` | Configure and render Stripe's native PaymentSheet. |
+| `PaymentSheet` | Configure and render Stripe's native PaymentSheet; `attempt()` opens it again for the same intent. |
 | `PaymentResult` | Handle completed, cancelled and failed outcomes as typed values. |
 
 All coded states, kinds and variants are sequential integer-backed enums. Use enum cases in application code; do not depend on raw wire numbers.
@@ -96,7 +110,7 @@ All coded states, kinds and variants are sequential integer-backed enums. Use en
 
 - Create PaymentIntents and ephemeral secrets only on your server.
 - Fulfill orders only after verified server-side webhooks.
-- Use restricted publishable keys and never embed Stripe secret keys.
+- Embed only the publishable key (`pk_live_` or `pk_test_`); never embed secret or restricted keys.
 - Run `pam doctor`, `pam test` and a signed release build on every supported platform.
 - Exercise denial, cancellation, backgrounding, process restart and offline behavior before release.
 
