@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+- `PaymentSheet` no longer opens the sheet again on every render of the screen. Its request
+  id was random for each `PaymentSheet::make()`, and Android and iOS present the sheet whenever
+  the id changes, so any state change while the sheet was open (a spinner, a timer) presented
+  it again or failed with a missing presenting controller. The id now comes from the client
+  secret, hashed, so it stays the same across renders of the same intent.
+- New `PaymentSheet::attempt(string|int $key)`: a new key opens the sheet again for the same
+  intent, for a retry after a failure or a cancellation. **For users:** an app that relied on
+  a re-render to open the sheet again must now pass a new attempt key.
+- README: restricted (`rk_`) keys are rejected like secret keys; the production rules no
+  longer suggest them.
+
 ## 0.2.2 - 2026-12-14
 
 - Android: the plugin requires `androidx.graphics:graphics-path` 1.1.0. Stripe's Compose UI
